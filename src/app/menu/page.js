@@ -3,22 +3,34 @@
 import Link from "next/link";
 import styles from "./page.module.css";
 import { useEffect, useState } from "react";
+import AuthGuard from "../../components/AuthGuard";
+import { useRouter } from "next/navigation";
 
 export default function Menu() {
   const [acesso, setAcesso] = useState("");
+  const router = useRouter();
 
   useEffect(() => {
     const tipo = localStorage.getItem("acesso");
     setAcesso(tipo);
   }, []);
 
+  const sair = () => {
+    localStorage.removeItem("acesso");
+    localStorage.removeItem("escola_id");
+    localStorage.removeItem("token");
+    router.replace("/");
+  };
+
   return (
-    <div className={styles.menuPage}>
+    <AuthGuard>
+      <div className={styles.menuPage}>
       <main className={styles.content}>
         <div className={styles.hero}>
           <p className={styles.eyebrow}>Painel principal</p>
           <h1>Bem-vindo ao Sistema Escolar</h1>
           <p>Escolha a área que deseja acessar para continuar o trabalho.</p>
+          <button type="button" className={styles.logout} onClick={sair}>Sair</button>
         </div>
 
         <nav className={styles.navbar}>
@@ -56,6 +68,7 @@ export default function Menu() {
           )}
         </nav>
       </main>
-    </div>
+      </div>
+    </AuthGuard>
   );
 }

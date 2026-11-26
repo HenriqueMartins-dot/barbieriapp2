@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { API_BASE_URL } from "../../lib/api";
+import { API_BASE_URL, getAuthHeaders } from "../../lib/api";
+import AuthGuard from "../../components/AuthGuard";
 
-export default function FuncionariosPage() {
+function FuncionariosPageContent() {
 
   const [nome, setNome] = useState("");
   const [posicao, setPosicao] = useState("");
@@ -56,7 +57,8 @@ export default function FuncionariosPage() {
       await fetch(`${API_BASE_URL}/funcionarios/${id}`, {
         method: "PUT",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          ...getAuthHeaders()
         },
         body: JSON.stringify({ observacao })
       })
@@ -130,5 +132,13 @@ export default function FuncionariosPage() {
       </button>
 
     </div>
+  );
+}
+
+export default function FuncionariosPage() {
+  return (
+    <AuthGuard allowedAccess={["secretaria", "funcionario"]}>
+      <FuncionariosPageContent />
+    </AuthGuard>
   );
 }

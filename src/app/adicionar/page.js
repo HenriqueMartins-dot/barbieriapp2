@@ -5,8 +5,9 @@ import axios from "axios";  // Importa o axios para as requisições API
 import { API_BASE_URL } from "../../lib/api";
 import styles from "./page.module.css";
 import debounce from "lodash/debounce";
+import AuthGuard from "../../components/AuthGuard";
 
-export default function AdicionarAluno() {
+function AdicionarAlunoContent() {
   const [telaAtual, setTelaAtual] = useState("menu"); 
   const [formularioNotas, setFormularioNotas] = useState(false);  // Novo estado para controlar o formulário de notas
 
@@ -524,5 +525,13 @@ onClick={async () => {
 
       <button className={styles.button} onClick={() => window.history.back()}>Voltar</button>
     </div>
+  );
+}
+
+export default function AdicionarAluno() {
+  return (
+    <AuthGuard allowedAccess={["secretaria"]}>
+      <AdicionarAlunoContent />
+    </AuthGuard>
   );
 }

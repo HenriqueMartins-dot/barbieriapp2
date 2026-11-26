@@ -1,9 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { API_BASE_URL } from "../../lib/api"
+import { API_BASE_URL, getAuthHeaders } from "../../lib/api"
+import AuthGuard from "../../components/AuthGuard"
 
-export default function ListaFuncionarios() {
+function ListaFuncionariosContent() {
 
   const [funcionarios, setFuncionarios] = useState([])
   const [selecionados, setSelecionados] = useState([])
@@ -133,7 +134,8 @@ function imprimirSelecionados() {
         {
           method: "PUT",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            ...getAuthHeaders()
           },
           body: JSON.stringify({ observacao })
         }
@@ -168,7 +170,8 @@ function imprimirSelecionados() {
 
     try {
       await fetch(`${API_BASE_URL}/funcionarios/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
+        headers: getAuthHeaders()
       })
 
       carregarFuncionarios()
@@ -328,4 +331,12 @@ function imprimirSelecionados() {
 
     </div>
   )
+}
+
+export default function ListaFuncionarios() {
+  return (
+    <AuthGuard allowedAccess={["secretaria"]}>
+      <ListaFuncionariosContent />
+    </AuthGuard>
+  );
 }

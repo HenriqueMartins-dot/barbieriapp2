@@ -51,6 +51,7 @@ export default function Home() {
 
         localStorage.setItem("acesso", acesso);
         localStorage.setItem("escola_id", escola);
+        localStorage.setItem("token", response.data.token);
         router.push("/menu");
       } else {
         setErro("Senha incorreta ou escola não encontrada.");

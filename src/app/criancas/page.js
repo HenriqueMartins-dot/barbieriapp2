@@ -7,6 +7,7 @@ import { pdf } from "@react-pdf/renderer";
 import { API_BASE_URL } from "../../lib/api";
 import ContagemCriancasPDF from "../../../components/pdf/contagemCriancasPDF";
 import styles from "./page.module.css";
+import AuthGuard from "../../components/AuthGuard";
 
 const TOTAL_SALAS = 13;
 
@@ -16,6 +17,14 @@ function getDataLocal() {
   const mes = String(hoje.getMonth() + 1).padStart(2, "0");
   const dia = String(hoje.getDate()).padStart(2, "0");
   return `${ano}-${mes}-${dia}`;
+}
+
+export default function CriancasPage() {
+  return (
+    <AuthGuard allowedAccess={["secretaria", "funcionario"]}>
+      <CriancasPageContent />
+    </AuthGuard>
+  );
 }
 
 function criarContagensVazias() {
@@ -32,7 +41,7 @@ function normalizarContagens(dados) {
   };
 }
 
-export default function CriancasPage() {
+function CriancasPageContent() {
   const [escolaId, setEscolaId] = useState("");
   const [data, setData] = useState("");
   const [contagens, setContagens] = useState(criarContagensVazias);

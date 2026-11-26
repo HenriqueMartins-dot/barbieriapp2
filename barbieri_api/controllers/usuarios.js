@@ -1,5 +1,7 @@
 
 const db = require ('../database/connection');
+const bcrypt = require('bcrypt');
+const { createToken } = require('../auth');
 
 module.exports = {
   // Endpoint de login
@@ -14,24 +16,42 @@ module.exports = {
         });
       }
 
-      // Verifica se existe um usuário com a escola e senha fornecida
-      const sql = `SELECT * FROM usuarios WHERE escola_id = ? AND usuario_senha = ?`;
-      const values = [escola_id, senha];
-            const usuarios = await db.query(sql, values);
-if (usuarios[0].length === 0) {
-    return response.status(401).json({
-        sucesso: false,
-        mensagem: "Usuário ou senha inválidos.",
-    });
-}
+      const sql = `SELECT usuario_id, escola_id, usuario_senha, tipo_acesso
+                   FROM usuarios WHERE escola_id = ?`;
+      const usuarios = await db.query(sql, [escola_id]);
 
-const usuario = usuarios[0][0];
+      if (usuarios[0].length === 0) {
+        return response.status(401).json({
+          sucesso: false,
+          mensagem: "Usuário ou senha inválidos.",
+        });
+      }
 
-return response.status(200).json({
-    sucesso: true,
-    mensagem: "Login bem-sucedido.",
-    acesso: usuario.tipo_acesso
-});
+      let autenticado = false;
+      const usuario = usuarios[0][0];
+      const senhaArmazenada = usuario.usuario_senha || "";
+
+      if (senhaArmazenada.startsWith("$2")) {
+        autenticado = await bcrypt.compare(senha, senhaArmazenada);
+      } else if (senhaArmazenada === senha) {
+        autenticado = true;
+        const hash = await bcrypt.hash(senha, 12);
+        await db.query("UPDATE usuarios SET usuario_senha = ? WHERE usuario_id = ?", [hash, usuario.usuario_id]);
+      }
+
+      if (!autenticado) {
+        return response.status(401).json({
+          sucesso: false,
+          mensagem: "Usuário ou senha inválidos.",
+        });
+      }
+
+      return response.status(200).json({
+        sucesso: true,
+        mensagem: "Login bem-sucedido.",
+        acesso: usuario.tipo_acesso,
+        token: createToken(usuario),
+      });
     } catch (error) {
       return response.status(500).json({
         sucesso: false,

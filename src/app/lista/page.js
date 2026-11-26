@@ -9,9 +9,10 @@ import { PDFDownloadLink } from '@react-pdf/renderer';
 import BoletimPDF from '../../../components/pdf/boletimPDF';
 import BoletimSelecionadosPDF from '../../../components/pdf/boletimSelecionadosPDF';
 import { pdf } from '@react-pdf/renderer';
+import AuthGuard from "../../components/AuthGuard";
 
 
-export default function ListaAlunos() {
+function ListaAlunosContent() {
   
   const router = useRouter();
 
@@ -77,6 +78,7 @@ export default function ListaAlunos() {
       } catch (error) {
         console.error("Erro ao buscar alunos:", error);
       }
+
     };
 
     fetchAlunos();
@@ -1032,3 +1034,11 @@ return (
     )}
   </div>
 )}
+
+export default function ListaAlunos() {
+  return (
+      <AuthGuard allowedAccess={["secretaria"]}>
+        <ListaAlunosContent />
+      </AuthGuard>
+  );
+}

@@ -16,7 +16,8 @@ function startBackend() {
   }
 
   const cmd = process.platform === "win32" ? "npm.cmd" : "npm";
-  backendProcess = spawn(cmd, ["run", "dev"], {
+  const args = app.isPackaged ? ["run", "start"] : ["run", "dev"];
+  backendProcess = spawn(cmd, args, {
     cwd: path.join(rootPath, "barbieri_api"),
     env: process.env,
     shell: false,
@@ -30,7 +31,8 @@ function startFrontend() {
   }
 
   const cmd = process.platform === "win32" ? "npm.cmd" : "npm";
-  frontendProcess = spawn(cmd, ["run", "dev"], {
+  const args = app.isPackaged ? ["run", "start"] : ["run", "dev"];
+  frontendProcess = spawn(cmd, args, {
     cwd: rootPath,
     env: process.env,
     shell: false,
@@ -54,7 +56,19 @@ function createWindow() {
   });
 
   mainWindow.setMenuBarVisibility(false);
-  mainWindow.loadURL("http://localhost:3000");
+  const loadApp = () => {
+    mainWindow.loadURL("http://localhost:3000").catch((error) => {
+      console.error("Não foi possível abrir o BarbieriApp:", error);
+    });
+  };
+
+  mainWindow.webContents.on("did-fail-load", (_event, errorCode) => {
+    if (errorCode !== -3) {
+      setTimeout(loadApp, 500);
+    }
+  });
+
+  loadApp();
 
   mainWindow.on("closed", () => {
     mainWindow = null;
@@ -62,10 +76,8 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  if (!app.isPackaged) {
-    startBackend();
-    startFrontend();
-  }
+  startBackend();
+  startFrontend();
 
   createWindow();
 });

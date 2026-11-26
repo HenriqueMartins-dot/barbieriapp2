@@ -30,6 +30,9 @@ Then open [http://localhost:3000](http://localhost:3000) in your browser.
 
 The project reads its runtime settings from `.env` and `.env.local`.
 Make sure the database values are valid for the target machine before starting the API.
+Copy `.env.example` to `.env` and set `AUTH_SECRET` to a long, unique secret.
+If the frontend uses a custom address or port, add its exact origin to `CORS_ORIGINS`
+(comma-separated), for example `http://192.168.1.20:3000`.
 
 ## Notes
 

@@ -25,6 +25,7 @@
   "files": [
     ".next/**/*",
     "public/**/*",
+    "barbieri_api/**/*",
     "main.js",
     "package.json",
     "node_modules/**/*"
